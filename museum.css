@@ -25,16 +25,13 @@ body.in-museum main,body.in-museum footer,body.in-museum #compareBar{display:non
 .m-plan .you{fill:#23322f;stroke:#fffdf8;stroke-width:1.6}
 .m-arrows{position:absolute;left:max(4vw,24px);top:26px;display:flex;gap:10px;z-index:2}
 .m-arrows button{width:48px;height:48px;border-radius:50%;border:1px solid #8c9a8f;background:rgba(255,253,248,.88);color:#23322f;display:grid;place-items:center;padding:0}
+.m-arrows button:disabled{opacity:.35;pointer-events:none}
 .m-arrows button:hover{background:#3d746a;border-color:#3d746a;color:#fff}
 .m-arrows svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7}
-.m-placard{position:absolute;right:max(4vw,24px);top:50%;width:min(372px,34vw);max-height:calc(100% - 40px);overflow:auto;background:#fffdf8;padding:26px 28px 24px;box-shadow:0 2px 3px rgba(35,50,47,.12),0 18px 44px rgba(35,50,47,.2);transform:translate(16px,-50%);opacity:0;visibility:hidden;transition:opacity .3s,transform .45s cubic-bezier(.2,.7,.2,1),visibility 0s .45s;user-select:text;-webkit-user-select:text;z-index:2}
-.m-placard h2{font-size:27px;line-height:1.3;margin:2px 34px 2px 0}
-.m-placard .english{font-size:15px;margin-bottom:12px}.m-placard p{font-size:14px;margin-bottom:10px}
-.m-placard .palette .swatch{height:28px}.m-placard .palette{gap:5px}
-.m-placard .prompt{font-size:12.5px;line-height:1.65;padding:11px 13px;max-height:112px;overflow:auto}
-.m-placard .detail-buttons{gap:7px}.m-placard .close{border-color:transparent;top:14px;width:40px;height:40px}
-.m-placard .m-from{font-size:12px;line-height:1.55;color:#66726a;margin:14px 0 0;overflow-wrap:anywhere}
-#museum.focus .m-placard{opacity:1;visibility:visible;transform:translate(0,-50%);transition-delay:.35s,.35s,0s}
+.m-placard{position:absolute;left:50%;bottom:20px;transform:translate(-50%,14px);width:max-content;max-width:calc(100% - 40px);display:flex;align-items:center;gap:26px;background:#fffdf8;border-radius:12px;padding:12px 14px 12px 22px;box-shadow:0 2px 3px rgba(35,50,47,.12),0 12px 32px rgba(35,50,47,.2);opacity:0;visibility:hidden;transition:opacity .3s,transform .4s cubic-bezier(.2,.7,.2,1),visibility 0s .4s;user-select:text;-webkit-user-select:text;z-index:2}
+#museum.focus .m-placard{opacity:1;visibility:visible;transform:translate(-50%,0);transition-delay:0s}
+.m-text{max-width:430px}.m-text h2{font-size:18px;line-height:1.35;margin:0}.m-text p{font-size:13px;line-height:1.55;margin:2px 0 0;color:#4d5c55}.m-text .m-from{font-size:12px;overflow-wrap:anywhere}
+.m-buttons{display:flex;gap:7px;flex:none}.m-buttons button{min-height:44px;white-space:nowrap}
 #museum.focus .m-caption,#museum.focus .m-side,#museum.focus .m-wash{opacity:0;pointer-events:none;visibility:hidden}
 .hero-copy .to-museum{margin-top:22px}
 .m-jump{display:inline-flex;align-items:center;gap:9px;margin-top:16px;font-size:13px;color:#3f544e}
@@ -47,13 +44,12 @@ body.in-museum .brandmark{width:32px;height:32px;font-size:22px}body.in-museum .
 .m-kicker{font-size:13px}.m-side{right:16px;bottom:92px}.m-hint{display:none}.m-plan{width:136px;height:136px}
 .m-caption.short{bottom:24px}
 .m-arrows{left:16px;top:14px}
-.m-placard,#museum.focus .m-placard{left:0;right:0;top:auto;bottom:0;width:auto;max-height:52%;padding:20px 20px 22px}
-.m-placard{transform:translate(0,24px)}#museum.focus .m-placard{transform:none}
-.m-placard h2{font-size:23px}.m-placard .prompt{max-height:74px}
+.m-placard,#museum.focus .m-placard{left:10px;right:10px;bottom:10px;width:auto;max-width:none;flex-direction:column;align-items:stretch;gap:10px;padding:13px 14px;transform:none}
+.m-text{max-width:none}.m-buttons button{padding:9px 10px;font-size:13px}.m-buttons .primary{flex:1}
 }
 @media(max-width:740px){.nav{padding:9px 6px!important;font-size:12px}}
 @media(orientation:landscape) and (max-height:500px){
-body.in-museum .topbar{height:52px}body.in-museum .brand small{display:none}.m-hint{display:none}.m-plan{width:104px;height:104px}.m-caption{bottom:16px}.m-caption h1{font-size:28px}.m-actions{margin-top:10px}.m-side{bottom:14px}.m-arrows{top:12px;flex-direction:column}.m-placard{padding:16px 18px}}
+body.in-museum .topbar{height:52px}body.in-museum .brand small{display:none}.m-hint{display:none}.m-plan{width:104px;height:104px}.m-caption{bottom:16px}.m-caption h1{font-size:28px}.m-actions{margin-top:10px}.m-side{bottom:14px}.m-arrows{top:12px;flex-direction:column}.m-placard,#museum.focus .m-placard{bottom:8px}.m-text p{display:none}}
 @media(prefers-reduced-motion:reduce){#museum *{transition:none!important}}
 /* 直式海報完整顯示，不裁切 */
 .card-image img,.comparison .image-frame img,#studioImage .image-frame img{object-fit:contain;background:#ece6d8}

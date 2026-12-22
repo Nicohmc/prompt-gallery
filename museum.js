@@ -11,7 +11,7 @@ const ROOM_COLORS = ['#3f6f66', '#b4694d', '#35607c', '#c08f45', '#6d7550', '#7d
 const LOBBY_COLOR = '#e9e0cd', IVORY = '#f1eadb', INK = '#23322f';
 const H = 5.2, WIDE = 5.8, PY = 1.98;           // 牆高、走廊寬、畫作中心高度（公尺）
 const MAXW = 2.35, MAXH = 1.95, MAT = .13;      // 畫作最大寬高、襯紙寬
-const LOBBY_LEN = 12, SLOT = 3.1, ROOM_PAD = 1.7; // 大廳長度、每幅畫的間距、展廳前後留白
+const LOBBY_LEN = 12, SLOT = 3.5, ROOM_PAD = 1.7; // 大廳長度、每幅畫的間距、展廳前後留白
 const CN = ['一','二','三','四','五','六','七','八','九','十'];
 const cn = n => n <= 10 ? CN[n - 1] : n < 20 ? '十' + CN[n - 11] : String(n), roomNo = n => '第' + cn(n) + '展廳';
 
@@ -256,11 +256,10 @@ function pump() { // 由近到遠載入圖片，一次最多 4 張
 const SHEET = matchMedia('(max-width:740px),(orientation:portrait) and (max-width:1000px)');
 const portrait = () => W < Ht;
 function walkPose(s) { return portrait() ? { s, r: lay.mid + .3, yaw: -(4.5 / lay.mid + .04), y: 1.7, pitch: -.04, ox: 0, oy: 0 } : { s, r: lay.mid + .35, yaw: -.2, y: 1.78, pitch: -.02, ox: 0, oy: 0 }; }
-function focusPose(w, s) { // 依畫作大小與畫面比例決定站多遠；說明牌占掉的空間用 ox / oy 讓開
-  const sheet = SHEET.matches, card = $('mPlacard'), t = Math.tan(camera.fov * Math.PI / 360);
-  const fx = sheet ? .9 : 1 - (card.offsetWidth + Math.max(W * .04, 24) + 90) / W, fy = sheet ? .34 : .76;
-  const d = clamp(Math.max(w.fw / (2 * t * W / Ht * Math.max(.3, fx)), w.fh / (2 * t * fy)), 2, WIDE - .3);
-  return { s, r: w.side > 0 ? lay.RO - d : lay.RI + d, yaw: w.side * Math.PI / 2, y: PY, pitch: 0, ox: sheet ? 0 : (1 - fx) / 2 - .02, oy: sheet ? .205 : 0 };
+function focusPose(w, s) { // 每幅畫都站一樣遠：左右平移時鏡頭只橫移，不會忽遠忽近
+  const t = Math.tan(camera.fov * Math.PI / 360), sheet = SHEET.matches, d = sheet ? WIDE - .5 : clamp(Math.max(4.7 / (2 * t), 5.4 / (2 * t * W / Ht)), 3, WIDE - .5), vis = 2 * d * t;
+  const center = sheet ? 1.72 - .09 * vis : 3.72 - vis / 2; // 畫面中心對到的高度；下方留給作品名稱與地板
+  return { s, r: w.side > 0 ? lay.RO - d : lay.RI + d, yaw: w.side * Math.PI / 2, y: PY, pitch: 0, ox: 0, oy: (PY - center) / vis };
 }
 const look = new THREE.Vector3();
 function applyPose(p) {
@@ -275,28 +274,35 @@ function mix(a, b, t, soft) {
 }
 const nearest = (s, from) => { let q = s; while (q - from > Math.PI) q -= TAU; while (q - from < -Math.PI) q += TAU; return q; };
 function focusWork(i) {
-  const w = lay.works[i]; if (!w) return; const s = nearest(w.s, st.pose.s), far = Math.abs(s - st.pose.s) * lay.mid;
+  const w = lay.works[i]; if (!w || i === st.focus) return; const same = st.focus >= 0 && lay.works[st.focus].side === w.side;
+  const s = nearest(w.s, st.pose.s), far = Math.abs(s - st.pose.s) * lay.mid;
   placard(w); st.focus = i; root.classList.add('focus');
-  const to = focusPose(w, s), go = () => glide(to, .95, false, () => { st.mode = 'focus'; st.s = st.target = s; });
-  if (far > 9 && !reduce.matches) { const wp = walkPose(s - Math.sign(s - st.pose.s) * 3 / lay.mid); glide(wp, Math.min(3.6, .8 + far * .07), true, go); } else go();
+  const to = focusPose(w, s), go = () => glide(to, same ? Math.min(4, .85 + far * .07) : 1.15, true, () => { st.mode = 'focus'; st.s = st.target = s; });
+  if (!same && far > 9 && !reduce.matches) { const wp = walkPose(s - Math.sign(s - st.pose.s) * 3 / lay.mid); glide(wp, Math.min(3.6, .8 + far * .07), true, go); } else go();
 }
-function stepBack() { if (st.focus < 0) return; const s = st.pose.s - 1.6 / lay.mid; st.focus = -1; root.classList.remove('focus'); st.s = st.target = s; glide(walkPose(s), .95, false, () => { st.mode = 'walk'; }); canvas.focus({ preventScroll: true }); }
+function stepBack() { if (st.focus < 0) return; const s = st.pose.s - 1.6 / lay.mid; st.focus = -1; root.classList.remove('focus'); st.s = st.target = s; glide(walkPose(s), 1.15, true, () => { st.mode = 'walk'; }); canvas.focus({ preventScroll: true }); }
 function goRoom(i) {
   st.focus = -1; root.classList.remove('focus'); const r = lay.rooms[i], s = nearest(i ? r.s0 + .9 / lay.mid : startS(), st.pose.s), far = Math.abs(s - st.pose.s) * lay.mid;
   st.s = st.target = s; glide(walkPose(s), Math.min(4.2, .9 + far * .08), true, () => { st.mode = 'walk'; });
 }
 const startS = () => lay.rooms[0].s1 - (portrait() ? 8 : 8.4) / lay.mid;
-function step(d) { // 依參觀順序看上一幅／下一幅
-  if (!lay.works.length) return; let i;
-  if (st.focus >= 0) i = st.focus + d; else { const s = mod(st.pose.s); i = d > 0 ? lay.works.findIndex(w => w.s > s + .5 / lay.mid) : lay.works.findLastIndex(w => w.s < s + .5 / lay.mid); if (i < 0) i = d > 0 ? 0 : lay.works.length - 1; }
-  focusWork((i + lay.works.length) % lay.works.length);
+// d = 1 往右、-1 往左。近看時只沿同一面牆走到隔壁那幅；在走廊時則靠近右牆／左牆前方最近的一幅
+function step(d) {
+  const side = st.focus >= 0 ? lay.works[st.focus].side : d, wall = lay.works.filter(w => w.side === side); if (!wall.length) return; let i;
+  if (st.focus >= 0) i = wall.findIndex(w => w.i === st.focus) + d * -side; // 面向外牆時，右手邊是走道的後方
+  else { const s = mod(st.pose.s); i = wall.findIndex(w => w.s > s + 1.2 / lay.mid); if (i < 0) i = 0; }
+  if (wall[i]) focusWork(wall[i].i); // 牆的盡頭就停住，不橫越大廳
+}
+function arrows() { // 近看時，左邊或右邊沒有畫了就停用那個箭頭
+  let left = false, right = false; if (st.focus >= 0) { const f = lay.works[st.focus], wall = lay.works.filter(w => w.side === f.side), first = wall[0] === f, end = wall[wall.length - 1] === f; [left, right] = f.side > 0 ? [end, first] : [first, end]; }
+  $('mPrev').disabled = left; $('mNext').disabled = right;
 }
 
 /* ---------- 介面 ---------- */
 function placard(w) {
-  const x = w.item;
-  $('mPlacard').innerHTML = `<button class="close" id="mBack" aria-label="退後一步">×</button><p class="muted">NO.${esc(x.id.slice(6))}</p><h2>${esc(x.name)}</h2><div class="english">${esc(x.english)}</div><p>${esc(x.description)}</p>${PG.palette(x)}<div class="prompt" tabindex="0">${esc(x.stylePrompt)}</div><div class="detail-buttons"><button class="primary" data-style="${x.id}">複製通用 Prompt</button><button class="secondary" data-detail="${x.id}">完整資料</button><button class="icon-button ${PG.isFav(x.id) ? 'selected' : ''}" data-fav="${x.id}" aria-label="收藏" aria-pressed="${PG.isFav(x.id)}">${PG.isFav(x.id) ? '♥' : '♡'}</button></div><p class="m-from">${PG.external(x) ? `網路參考圖：${esc(x.sourceTitle)}，${esc(x.sourceAuthor)}。${PG.safeLink(x.sourceUrl, '原始來源')}　${PG.safeLink(x.licenseUrl, x.license)}` : esc(x.source) + (x.model ? '，' + esc(x.model) : '')}</p>`;
-  $('mPlacard').scrollTop = 0; $('mBack').onclick = stepBack;
+  const x = w.item, f = PG.isFav(x.id);
+  $('mPlacard').innerHTML = `<div class="m-text"><h2>${esc(x.name)}</h2><p>${esc(x.description)}</p>${PG.external(x) ? `<p class="m-from">網路參考圖：${esc(x.sourceTitle)}，${esc(x.sourceAuthor)}。${PG.safeLink(x.sourceUrl, '原始來源')}　${PG.safeLink(x.licenseUrl, x.license)}</p>` : ''}</div><div class="m-buttons"><button class="primary" data-style="${x.id}">複製通用 Prompt</button><button class="secondary" data-detail="${x.id}">完整資料</button><button class="icon-button ${f ? 'selected' : ''}" data-fav="${x.id}" aria-label="收藏" aria-pressed="${f}">${f ? '♥' : '♡'}</button><button class="secondary" id="mBack">回到走廊</button></div>`;
+  $('mBack').onclick = stepBack;
 }
 let shownRoom = -1;
 function caption() {
@@ -324,24 +330,31 @@ $('mNext').onclick = () => step(1); $('mPrev').onclick = () => step(-1); $('mSta
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 function pick(e) {
   const b = canvas.getBoundingClientRect(); ndc.set((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2); ray.setFromCamera(ndc, camera);
-  const h = ray.intersectObjects([...solids, ...lay.works.flatMap(w => w.hit)], false)[0]; return h ? h.object.userData : {};
+  const h = ray.intersectObjects([...solids, lay.floor, ...lay.works.flatMap(w => w.hit)], false)[0]; if (!h) return {};
+  if (h.object === lay.floor) return { floor: true }; if (st.focus < 0 || h.object.userData.work !== undefined) return h.object.userData;
+  // 近看時點到隔壁畫的周圍（牆面、作品名稱）也算點那幅畫
+  const f = lay.works[st.focus], rr = Math.hypot(h.point.x, h.point.z); if ((rr > lay.mid ? 1 : -1) !== f.side) return {};
+  const s = mod(Math.atan2(-h.point.z, h.point.x)), gap = w => { const d = Math.abs(w.s - s); return Math.min(d, TAU - d) * rr; };
+  const n = lay.works.filter(w => w.side === f.side).reduce((a, b) => gap(b) < gap(a) ? b : a); return n.i !== f.i && gap(n) < n.fw / 2 + .25 ? { work: n.i } : {};
 }
 canvas.addEventListener('wheel', e => {
-  e.preventDefault(); if (st.focus >= 0) { if (st.mode === 'focus' && Math.abs(e.deltaY) > 3) stepBack(); return; } if (st.mode !== 'walk') return;
+  e.preventDefault(); if (st.mode !== 'walk') return;
   const d = (Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX) * (e.deltaMode === 1 ? 33 : 1); st.target += clamp(d, -240, 240) * .014 / lay.mid; dirty = true;
 }, { passive: false });
 let drag = null;
 canvas.addEventListener('pointerdown', e => { if (e.button) return; drag = { x: e.clientX, y: e.clientY, t: st.target, id: e.pointerId, moved: false }; canvas.setPointerCapture(e.pointerId); });
 canvas.addEventListener('pointermove', e => {
-  if (!drag) { if (e.pointerType === 'mouse' && lay && st.mode !== 'glide') { const u = pick(e); canvas.classList.toggle('over', u.work !== undefined || !!u.studio); } return; }
+  if (!drag) { if (e.pointerType === 'mouse' && lay && st.mode !== 'glide') { const u = pick(e); canvas.classList.toggle('over', u.work !== undefined || (st.focus < 0 ? !!u.studio : !!u.floor)); } return; }
   if (e.pointerId !== drag.id) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-  if (!drag.moved && Math.hypot(dx, dy) > 7) { drag.moved = true; canvas.classList.add('dragging'); if (st.mode === 'focus') { stepBack(); drag.dead = true; } }
+  if (!drag.moved && Math.hypot(dx, dy) > 7) { drag.moved = true; canvas.classList.add('dragging'); drag.dead = st.focus >= 0; }
   if (drag.moved && !drag.dead && st.mode === 'walk') { st.target = drag.t - (Math.abs(dx) > Math.abs(dy) ? dx : dy) * (e.pointerType === 'mouse' ? .022 : .038) / lay.mid; dirty = true; }
 });
 const endDrag = e => {
-  if (!drag || e.pointerId !== drag.id) return; const d = drag; drag = null; canvas.classList.remove('dragging'); if (d.moved || e.type === 'pointercancel' || st.mode === 'glide') return;
+  if (!drag || e.pointerId !== drag.id) return; const d = drag; drag = null; canvas.classList.remove('dragging');
+  if (d.dead && e.type === 'pointerup') { const dx = e.clientX - d.x; if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(e.clientY - d.y) * 1.3) step(dx < 0 ? 1 : -1); return; } // 近看時左右滑動換隔壁那幅
+  if (d.moved || e.type === 'pointercancel' || st.mode === 'glide') return;
   const u = pick(e); if (u.studio && st.focus < 0) return PG.navigate('studio');
-  if (u.work === undefined) { if (st.mode === 'focus') stepBack(); } else if (u.work === st.focus) PG.detail(lay.works[u.work].item); else focusWork(u.work);
+  if (u.work === undefined) { if (u.floor && st.focus >= 0) stepBack(); } else if (u.work === st.focus) PG.detail(lay.works[u.work].item); else focusWork(u.work);
 };
 canvas.addEventListener('pointerup', endDrag); canvas.addEventListener('pointercancel', endDrag);
 addEventListener('keydown', e => {
@@ -361,7 +374,7 @@ function tick(now) {
   if (!active) return; requestAnimationFrame(tick); const dt = Math.min(.05, (now - last) / 1000 || .016); last = now;
   if (st.glide) { const g = st.glide, t = g.dur ? clamp((now - g.t0) / g.dur, 0, 1) : 1; st.pose = mix(g.from, g.to, t, g.soft); dirty = true; if (t >= 1) { st.glide = null; aim = null; g.then(); } }
   else if (st.mode === 'walk') { const d = st.target - st.s; if (Math.abs(d) > 1e-5) { st.s = reduce.matches ? st.target : st.s + d * (1 - Math.exp(-dt / .36)); st.pose = walkPose(st.s); dirty = true; } }
-  if (!dirty) return; dirty = false; stream(); lay.works.forEach(w => { w.parts[1].visible = st.focus !== w.i || !SHEET.matches; }); applyPose(st.pose); draw(); caption();
+  if (!dirty) return; dirty = false; stream(); arrows(); applyPose(st.pose); draw(); caption();
 }
 function resize() {
   if (!renderer) return; const w = root.clientWidth, h = root.clientHeight; if (!w || !h) return; W = w; Ht = h;
