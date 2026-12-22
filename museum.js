@@ -191,7 +191,7 @@ function build(items) {
     }
     if (i) { // 展廳名稱直接寫在牆上，畫的上方
       const c = new THREE.Color(r.color), light = c.r * .3 + c.g * .6 + c.b * .1 < .26, W1 = 4.4, t = textPlane(W1, .72, (x, w) => { x.fillStyle = light ? '#fff6e2' : '#1d2a27'; x.font = `500 .15px ${SANS}`; x.fillText(roomNo(r.no), 0, .16); fit(x, r.name, w, .4, SERIF); x.fillText(r.name, 0, .58); }, 260);
-      const g = mount(1, r.s0 + (r.s1 - r.s0) / 2, W1 * W1 / 8 / lay.RO + .02); t.position.y = 4.1; g.add(t); hall.add(g); }
+      const g = mount(1, Math.min(r.s0 + (r.s1 - r.s0) / 2, r.s0 + 6 / lay.RO), W1 * W1 / 8 / lay.RO + .02); t.position.y = 4.1; g.add(t); hall.add(g); }
   });
   // 大廳的 Studio 牆
   const S = mount(1, R[0].s1 * STUDIO_AT, .14), panel = new THREE.Mesh(new THREE.BoxGeometry(3, 2.1, .08), basic({ color: '#3d746a' })); panel.position.y = PY; S.add(panel);
