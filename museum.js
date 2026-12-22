@@ -7,7 +7,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const esc = PG.esc, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t;
 
 /* ---------- 可調整的設定 ---------- */
-const ROOM_COLORS = ['#3f6f66', '#b4694d', '#35607c', '#c08f45', '#6d7550', '#7d5468', '#2f4a5c', '#96504c', '#4f7f78', '#5d5a86', '#8a6a4f', '#a8763a']; // 各展廳牆色，依分類順序循環
+const ROOM_COLORS = ['#3f6f66', '#b4694d', '#35607c', '#c08f45', '#6d7550', '#7d5468', '#2f4a5c', '#96504c', '#4f7f78', '#5d5a86', '#8a6a4f', '#35604a', '#3b5f86', '#8c3f3a', '#a9803f', '#4d5560', '#6a4668']; // 各展廳牆色，依分類順序循環
 const LOBBY_COLOR = '#e9e0cd', IVORY = '#f1eadb', INK = '#23322f';
 const H = 5.2, WIDE = 5.8, PY = 1.98;           // 牆高、走廊寬、畫作中心高度（公尺）
 const MAXW = 2.35, MAXH = 1.95, MAT = .13;      // 畫作最大寬高、襯紙寬
@@ -305,17 +305,19 @@ function caption() {
   if (i === shownRoom) return; shownRoom = i;
   $('mKicker').textContent = i ? `${roomNo(r.no)}，${r.n} 種風格` : `${lay.works.length} 種風格，${lay.rooms.length - 1} 間展廳`;
   $('mTitle').innerHTML = i ? esc(r.name) : '每一種風格，<br>都是一種觀看<wbr>世界的方式。';
-  $('mActions').hidden = i > 0; $('mCaption').classList.toggle('short', i > 0);
+  $('mActions').hidden = i > 0; $('mRooms').value = i; $('mCaption').classList.toggle('short', i > 0);
   document.querySelectorAll('.m-plan .seg').forEach((e, k) => { e.classList.toggle('on', k === i); k === i ? e.setAttribute('aria-current', 'location') : e.removeAttribute('aria-current'); });
 }
 function drawPlan() {
   const P = (r, s) => `${(60 + r * Math.cos(s)).toFixed(2)} ${(60 - r * Math.sin(s)).toFixed(2)}`;
   $('mPlan').innerHTML = lay.rooms.map((r, i) => { const a = r.s0 + .025, b = r.s1 - .025, m = (a + b) / 2, big = b - a > Math.PI ? 1 : 0;
-    return `<path class="seg" tabindex="0" role="button" data-room="${i}" aria-label="前往${esc(i ? roomNo(r.no) + ' ' + r.name : '大廳')}" fill="${i ? r.color : '#a99c84'}" d="M${P(55, a)}A55 55 0 ${big} 0 ${P(55, b)}L${P(25, b)}A25 25 0 ${big} 1 ${P(25, a)}Z"><title>${esc(i ? roomNo(r.no) + '：' + r.name : '大廳')}</title></path><text x="${60 + 46 * Math.cos(m)}" y="${60 - 46 * Math.sin(m)}">${i ? cn(r.no) : '廳'}</text>`; }).join('') + '<path id="mYou" class="you" d="M0 -6L4.6 5L0 2.6L-4.6 5Z"/>';
+    return `<path class="seg" tabindex="0" role="button" data-room="${i}" aria-label="前往${esc(i ? roomNo(r.no) + ' ' + r.name : '大廳')}" fill="${i ? r.color : '#a99c84'}" d="M${P(55, a)}A55 55 0 ${big} 0 ${P(55, b)}L${P(25, b)}A25 25 0 ${big} 1 ${P(25, a)}Z"><title>${esc(i ? roomNo(r.no) + '：' + r.name : '大廳')}</title></path><text x="${60 + 46 * Math.cos(m)}" y="${60 - 46 * Math.sin(m)}">${i ? r.no : '廳'}</text>`; }).join('') + '<path id="mYou" class="you" d="M0 -6L4.6 5L0 2.6L-4.6 5Z"/>';
+  $('mRooms').innerHTML = lay.rooms.map((r, i) => `<option value="${i}">${esc(i ? r.no + '　' + r.name : '大廳')}</option>`).join('');
   shownRoom = -1;
 }
 $('mPlan').addEventListener('click', e => { const s = e.target.closest('.seg'); if (s) goRoom(+s.dataset.room); });
 $('mPlan').addEventListener('keydown', e => { const s = e.target.closest('.seg'); if (s && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); goRoom(+s.dataset.room); } });
+$('mRooms').onchange = e => goRoom(+e.target.value);
 $('mNext').onclick = () => step(1); $('mPrev').onclick = () => step(-1); $('mStart').onclick = () => goRoom(Math.min(1, lay.rooms.length - 1));
 
 /* ---------- 操作 ---------- */

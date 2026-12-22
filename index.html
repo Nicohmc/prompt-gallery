@@ -4,11 +4,11 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f8f5ed"><title>Prompt Gallery — 視覺風格圖鑑</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="assets/fonts.css?v=20261222">
-<link rel="stylesheet" href="style.css?v=20261222">
-<link rel="stylesheet" href="museum.css?v=20261222">
-<script defer src="app.js?v=20261222"></script>
-<script type="module" src="museum.js?v=20261222"></script>
+<link rel="stylesheet" href="assets/fonts.css?v=20261222b">
+<link rel="stylesheet" href="style.css?v=20261222b">
+<link rel="stylesheet" href="museum.css?v=20261222b">
+<script defer src="app.js?v=20261222b"></script>
+<script type="module" src="museum.js?v=20261222b"></script>
 </head>
 <body class="in-museum">
 <header class="topbar">
@@ -19,7 +19,7 @@
  <canvas id="museumCanvas" tabindex="0" role="application" aria-label="3D 展廳。上下鍵走動，左右鍵看上一幅或下一幅，Esc 退後。"></canvas>
  <div class="m-wash"></div>
  <div class="m-arrows"><button id="mPrev" aria-label="上一幅" title="上一幅"><svg viewBox="0 0 20 20"><path d="M16 10H4M9 5l-5 5 5 5"/></svg></button><button id="mNext" aria-label="下一幅" title="下一幅"><svg viewBox="0 0 20 20"><path d="M4 10h12M11 5l5 5-5 5"/></svg></button></div>
- <div id="mCaption" class="m-caption" aria-live="polite"><p id="mKicker" class="m-kicker"></p><h1 id="mTitle">每一種風格，<br>都是一種觀看<wbr>世界的方式。</h1><div id="mActions" class="m-actions"><button id="mStart" class="primary">走進展廳</button><button class="secondary" data-page="studio">進入 Prompt Studio</button></div></div>
+ <div id="mCaption" class="m-caption"><p id="mKicker" class="m-kicker"></p><h1 id="mTitle" aria-live="polite">每一種風格，<br>都是一種觀看<wbr>世界的方式。</h1><div id="mActions" class="m-actions"><button id="mStart" class="primary">走進展廳</button><button class="secondary" data-page="studio">進入 Prompt Studio</button></div><label class="m-jump"><span>前往</span><select id="mRooms" aria-label="前往展廳"></select></label></div>
  <div class="m-side"><p class="m-hint">滾動或拖曳往前走<br>點一幅畫，靠近看</p><svg id="mPlan" class="m-plan" viewBox="0 0 120 120" role="group" aria-label="平面圖，點選展廳前往"></svg></div>
  <div id="mPlacard" class="m-placard" role="region" aria-label="作品說明"></div>
  <div id="mVeil" class="m-veil">正在布展…</div>
