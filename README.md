@@ -1,4 +1,13 @@
-# Prompt Gallery V1.3
+# Prompt Gallery V1.3 美術館版
+首頁是一座可以走進去的 3D 環形美術館：每個分類是一間展廳，每種風格是一幅畫。原本的圖鑑、收藏、比較、Prompt Studio、素材管理都保留。
+
+## 美術館怎麼運作
+- 展廳由 `data/styles.json` 自動產生：新增風格會多一幅畫，新增分類會多一間展廳，不用改程式。
+- 操作：滾動、拖曳或 ↑↓ 走動；點畫或 ←→ 靠近看；Esc 退後；右下角平面圖可直接前往展廳。
+- 調整外觀：`museum.js` 開頭「可調整的設定」有牆色、牆高、畫作大小與間距。牆面燈光、陰影與地板倒影由瀏覽器即時計算，不需要額外圖檔。
+- `images/wall/` 是掛在牆上與圖鑑卡片用的輕量版（最長邊 1280px），對照表在 `data/wall.json`；詳細頁仍顯示原圖。素材管理匯出的更新包會自動附上。若你手動換掉某張原圖，請刪除 `data/wall.json` 裡對應的那一行，網站就會改用新的原圖。
+- 瀏覽器不支援 WebGL 時，會自動改開圖鑑。
+
 個人 AI 圖像風格與提示詞圖鑑。純 HTML、CSS、JavaScript、JSON；不需要後端、API Key、外部圖床、npm 或套件安裝。
 
 ## V1.3 更新
@@ -12,8 +21,11 @@
 
 ## 目錄
 - index.html、style.css、app.js：網站程式
+- museum.js、museum.css：3D 美術館
+- assets/：three.js 與中文字型（皆為本機檔案）
+- THIRD-PARTY.md：引用的開源專案與授權
 - data/styles.json：55 種風格資料
-- images/：55 張本機高清原圖
+- images/：55 張本機高清原圖；images/wall/ 為輕量版
 - references/：三張 AI 生成的風格預覽圖，供第 01–05、16–25 種原始生成指令搭配使用
 - IMAGE-CREDITS.md：圖片來源說明
 - .nojekyll：GitHub Pages 靜態發布設定
@@ -32,7 +44,7 @@
 6. GitHub Pages 內容可能公開；不要放入保密圖片、個資或提示詞。
 
 ## 後續新增素材
-方式 A：網站「素材管理」→ 新增風格／編輯 → 上傳本機圖片 → 儲存至瀏覽器草稿 → 下載更新包 ZIP。解壓後將 data/styles.json 覆蓋正式資料，並將 images/ 中新增檔案合併至專案（保留既有圖片），再 Commit / Push。若在網站刪除風格，JSON 不再引用該圖片，但原圖不會自動從 GitHub 刪除。
+方式 A：網站「素材管理」→ 新增風格／編輯 → 上傳本機圖片 → 儲存至瀏覽器草稿 → 下載更新包 ZIP。解壓後將 data/ 內檔案覆蓋正式資料，並將 images/ 中新增檔案合併至專案（保留既有圖片），再 Commit / Push。若在網站刪除風格，JSON 不再引用該圖片，但原圖不會自動從 GitHub 刪除。
 
 方式 B：直接編輯 data/styles.json 並將圖片放入 images/。採用 STYLE-056 等唯一編號，使用相對路徑 images/style-056.png。欄位 stylePrompt 為通用提示詞、templatePrompt 為可替換模板、core 為關鍵詞、originalPrompt 為實際生成文字、prompt 為完整英文範例。
 

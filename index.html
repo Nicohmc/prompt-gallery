@@ -3,17 +3,30 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f8f5ed"><title>Prompt Gallery — 視覺風格圖鑑</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/fonts.css">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="museum.css">
 <script defer src="app.js"></script>
+<script type="module" src="museum.js"></script>
 </head>
-<body>
+<body class="in-museum">
 <header class="topbar">
- <a class="brand" href="#gallery"><span class="brandmark">✳</span><span>Prompt Gallery<small>AI VISUAL STYLE LIBRARY</small></span></a>
- <nav><button data-page="gallery" class="nav active">風格圖鑑</button><button data-page="favorites" class="nav">我的收藏</button><button data-page="studio" class="nav">Prompt Studio</button><button data-page="manage" class="nav">素材管理</button></nav>
+ <a class="brand" href="#museum"><span class="brandmark">✳</span><span>Prompt Gallery<small>AI VISUAL STYLE LIBRARY</small></span></a>
+ <nav><button data-page="museum" class="nav active">美術館</button><button data-page="gallery" class="nav">風格圖鑑</button><button data-page="favorites" class="nav">我的收藏</button><button data-page="studio" class="nav">Prompt Studio</button><button data-page="manage" class="nav">素材管理</button></nav>
 </header>
+<section id="museum" class="page" aria-label="視覺風格美術館">
+ <canvas id="museumCanvas" tabindex="0" role="application" aria-label="3D 展廳。上下鍵走動，左右鍵看上一幅或下一幅，Esc 退後。"></canvas>
+ <div class="m-wash"></div>
+ <div class="m-arrows"><button id="mPrev" aria-label="上一幅" title="上一幅"><svg viewBox="0 0 20 20"><path d="M16 10H4M9 5l-5 5 5 5"/></svg></button><button id="mNext" aria-label="下一幅" title="下一幅"><svg viewBox="0 0 20 20"><path d="M4 10h12M11 5l5 5-5 5"/></svg></button></div>
+ <div id="mCaption" class="m-caption" aria-live="polite"><p id="mKicker" class="m-kicker"></p><h1 id="mTitle">每一種風格，<br>都是一種觀看<wbr>世界的方式。</h1><div id="mActions" class="m-actions"><button id="mStart" class="primary">走進展廳</button><button class="secondary" data-page="studio">進入 Prompt Studio</button></div></div>
+ <div class="m-side"><p class="m-hint">滾動或拖曳往前走<br>點一幅畫，靠近看</p><svg id="mPlan" class="m-plan" viewBox="0 0 120 120" role="group" aria-label="平面圖，點選展廳前往"></svg></div>
+ <div id="mPlacard" class="m-placard" role="region" aria-label="作品說明"></div>
+ <div id="mVeil" class="m-veil">正在布展…</div>
+</section>
 <main>
-<section id="gallery" class="page">
- <div class="hero"><div class="hero-copy"><p class="eyebrow">THE VISUAL NOTEBOOK</p><h1>每一種風格，<br>都是一種觀看世界的方式。</h1><p>探索 AI 圖像美學，收藏靈感、配色，將通用風格 Prompt 套用至任何主題。</p><div class="hero-count"><strong id="stylesCount">—</strong> 種風格 <span>·</span> <strong id="imagesCount">—</strong> 張圖片 <span>·</span> 持續成長中</div></div><div class="hero-art"><img src="images/style-014.png" alt="日系夢幻動畫電影風的海景工作室"><div class="hero-caption">日系夢幻動畫電影風 <span>NO.014</span></div></div></div>
+<section id="gallery" class="page" hidden>
+ <div class="hero"><div class="hero-copy"><p class="eyebrow">THE VISUAL NOTEBOOK</p><h1>每一種風格，<br>都是一種觀看世界的方式。</h1><p>探索 AI 圖像美學，收藏靈感、配色，將通用風格 Prompt 套用至任何主題。</p><div class="hero-count"><strong id="stylesCount">—</strong> 種風格 <span>·</span> <strong id="imagesCount">—</strong> 張圖片 <span>·</span> 持續成長中</div><button class="primary to-museum" data-page="museum">走進美術館</button></div><div class="hero-art"><img src="images/style-014.png" alt="日系夢幻動畫電影風的海景工作室"><div class="hero-caption">日系夢幻動畫電影風 <span>NO.014</span></div></div></div>
  <div class="workspace"><aside><h2>分類</h2><div id="categories"></div><div class="side-note"><strong>你的視覺收藏</strong><p>所有素材與圖片存放在網站專案內，不依賴外部圖床。</p></div></aside>
  <section class="collection"><div class="section-heading"><div><p class="eyebrow">THE COLLECTION</p><h2 id="galleryTitle">所有風格</h2></div><span class="muted" id="resultCount"></span></div>
  <div class="filters"><label class="search"><span aria-hidden="true">⌕</span><input id="search" placeholder="搜尋風格、關鍵詞、用途…" type="search" aria-label="搜尋素材"></label><select id="sort" aria-label="排序"><option value="image">有圖片優先</option><option value="asc">編號由小到大</option><option value="desc">最新編號優先</option><option value="name">英文名稱 A–Z</option></select><label class="check"><input type="checkbox" id="withImage"> 僅有圖片</label></div>
@@ -21,7 +34,7 @@
 </section>
 <section id="favorites" class="page" hidden><div class="page-heading"><p class="eyebrow">MY COLLECTION</p><h1>我的收藏</h1><p>留住那些最想再次使用的美學。</p></div><div id="favoriteGrid" class="cards wide"></div></section>
 <section id="studio" class="page" hidden><div class="page-heading"><p class="eyebrow">CREATE YOUR OWN</p><h1>Prompt Studio</h1><p>選取風格，搭配自己的主題、色彩、構圖與光線。無需 API。</p></div><div class="studio-layout"><div class="panel form"><h2>創作設定</h2><label>創作主題（可使用中、英文）<textarea id="subject" rows="3" placeholder="例如：一隻正在看書的小鹿 / A little deer reading a book"></textarea></label><label>場景（選填）<textarea id="setting" rows="2" placeholder="例如：雪地森林 / a snowy forest"></textarea></label><label>圖像風格<select id="studioStyle"></select></label><label>配色<select id="studioPalette"><option value="style">使用該風格建議配色</option><option value="warm ivory, terracotta, seafoam green and ocean blue">地中海柔和色系</option><option value="terracotta, lemon yellow, ocean blue and warm cream">義大利復古度假</option><option value="burgundy, antique gold, midnight navy and ivory">古典劇院</option><option value="custom">自訂配色</option><option value="">不限制配色</option></select></label><label id="customPaletteRow" hidden>自訂色彩（名稱或 HEX）<input id="customPalette" placeholder="e.g. ivory, #85AEBB, terracotta"></label><div class="two"><label>光影<select id="light"><option value="">依風格決定</option><option>soft diffused natural sunlight</option><option>golden-hour sunlight</option><option>dramatic chiaroscuro lighting</option><option>professional studio lighting</option><option value="">不限制</option></select></label><label>構圖<select id="composition"><option value="">依風格決定</option><option>balanced composition</option><option>isometric composition</option><option>cinematic composition</option><option>macro close-up composition</option><option>flat graphic composition</option><option value="">不限制</option></select></label></div><label>圖片比例<select id="ratio"><option>4:3</option><option>1:1</option><option>3:4</option><option>16:9</option><option>9:16</option></select></label><label class="check"><input type="checkbox" id="noText" checked> 不生成文字</label></div><div class="panel result"><div id="studioImage"></div><h2>你的 Prompt</h2><div id="studioOutput" class="prompt" tabindex="0"></div><button id="copyStudio" class="primary">複製完整 Prompt</button><p class="muted">這是規則式組合器，不會自動生成圖片或翻譯主題。</p></div></div></section>
-<section id="manage" class="page" hidden><div class="page-heading"><p class="eyebrow">MANAGE YOUR LIBRARY</p><h1>素材管理</h1><p>新增、編輯風格與上傳本機圖片；編輯只暫存在此瀏覽器。</p></div><div class="panel manage-panel"><div class="manage-actions"><button id="add" class="primary">＋ 新增風格</button><button id="export" class="secondary">下載更新包 ZIP</button><button id="import" class="secondary">匯入 JSON</button><input id="importFile" type="file" accept=".json,application/json" hidden><button id="reset" class="text-button">還原網站資料</button></div><p id="draftStatus" class="muted"></p><p class="notice">下載更新包後，解壓並覆蓋 GitHub 專案中的 <code>data/styles.json</code> 與新增的 <code>images/</code> 檔案，再 Commit / Push，即可讓其他裝置看見更新。切勿刪除原本的圖片資料夾。</p><div id="manageList" class="manage-list"></div></div></section>
+<section id="manage" class="page" hidden><div class="page-heading"><p class="eyebrow">MANAGE YOUR LIBRARY</p><h1>素材管理</h1><p>新增、編輯風格與上傳本機圖片；編輯只暫存在此瀏覽器。</p></div><div class="panel manage-panel"><div class="manage-actions"><button id="add" class="primary">＋ 新增風格</button><button id="export" class="secondary">下載更新包 ZIP</button><button id="import" class="secondary">匯入 JSON</button><input id="importFile" type="file" accept=".json,application/json" hidden><button id="reset" class="text-button">還原網站資料</button></div><p id="draftStatus" class="muted"></p><p class="notice">下載更新包後，解壓並覆蓋 GitHub 專案中的 <code>data/</code> 內的檔案與新增的 <code>images/</code> 檔案，再 Commit / Push，即可讓其他裝置看見更新。切勿刪除原本的圖片資料夾。</p><div id="manageList" class="manage-list"></div></div></section>
 </main>
 <footer><span>Prompt Gallery</span><span>Personal Visual Style Library · Nico</span></footer>
 <div id="compareBar" hidden><span id="compareCount"></span><button id="clearCompare" class="secondary">清除</button><button id="showCompare" class="primary">比較風格</button></div>
