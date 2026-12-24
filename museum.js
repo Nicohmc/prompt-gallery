@@ -129,7 +129,7 @@ function textPlane(w, h, draw, scale = 220) {
   const t = canvasTex(Math.round(w * scale), Math.round(h * scale), (x, cw, ch) => { x.scale(scale, scale); draw(x, w, h); });
   return new THREE.Mesh(new THREE.PlaneGeometry(w, h), basic({ map: t, transparent: true, depthWrite: false }));
 }
-const SERIF = "'PG Serif','Songti TC','PMingLiU',serif", SANS = "-apple-system,'Noto Sans TC','Microsoft JhengHei',sans-serif";
+const SERIF = "'PG Serif','Songti TC','PMingLiU',serif", SANS = "'PG Serif TC',-apple-system,'Noto Sans TC','Microsoft JhengHei',sans-serif";
 function fit(x, txt, max, size, font) { do { x.font = `600 ${size}px ${font}`; size *= .95; } while (x.measureText(txt).width > max && size > .02); }
 function portal(s, front, back) { // 全寬門框：分隔展廳，但不擋住長廊的視線
   const g = new THREE.Group(), hw = WIDE / 2, a = 2.62, sp = 3.62, cr = 4.22, T = .55, sh = new THREE.Shape();
@@ -220,7 +220,7 @@ function hang(w, ar, tex) { // 畫框＋襯紙＋畫＋牆上文字
   if (!tex && !w.item.image) { const t = textPlane(1.6, .5, (x, a) => { x.fillStyle = INK; x.textAlign = 'center'; x.font = `600 .2px ${SERIF}`; x.fillText('待新增示範圖', a / 2, .3); }); t.position.set(0, PY, D); g.add(t); }
   const x0 = w.item, c = new THREE.Color(lay.rooms[w.room].color), light = c.r * .3 + c.g * .6 + c.b * .1 < .26, wd = 1.9, lg = mount(w.side, w.s, w.side > 0 ? sag * .6 + .02 : .02);
   const lb = textPlane(wd, .46, (x, a) => {
-    x.fillStyle = light ? '#fff9ec' : '#1d2a27'; fit(x, x0.name, a, .125, SERIF); x.fillText(x0.name, 0, .13); x.font = 'italic .088px Georgia,serif'; x.fillText(x0.english, 0, .255);
+    x.fillStyle = light ? '#fff9ec' : '#1d2a27'; fit(x, x0.name, a, .125, SERIF); x.fillText(x0.name, 0, .13); x.font = `italic .088px 'PG Serif TC',Georgia,serif`; x.fillText(x0.english, 0, .255);
     x.globalAlpha = .85; const clip = (t, y) => { x.font = `.058px ${SANS}`; let q = t; while (x.measureText(q).width > a) q = q.slice(0, -1); x.fillText(q === t ? t : q.slice(0, -1) + '…', 0, y); };
     clip('NO.' + x0.id.slice(6) + '　' + (PG.external(x0) ? x0.sourceAuthor + '　' + x0.license : x0.source), .37);
   }, 340); lb.position.set(-fw / 2 + wd / 2, PY - fh / 2 - .33, 0); lg.add(lb);
@@ -384,7 +384,7 @@ function resize() {
 async function sync() { // 素材或草稿有變更時重新布展
   const items = PG.items(), k = JSON.stringify(items.map(x => [x, PG.src(x).length]));
   if (k === sig) { if (st.focus >= 0) placard(lay.works[st.focus]); return; }
-  sig = k; try { await Promise.race([document.fonts.load("600 40px 'PG Serif'", items.map(x => x.name + x.category + x.english).join('') + '第一二三四五六七八九十展廳種風格大視覺美術館待新增示範圖 Prompt Gallery Studio'), new Promise(r => setTimeout(r, 4000))]); } catch {}
+  sig = k; try { const words = items.map(x => x.name + x.category + x.english + (x.source || '') + (x.sourceAuthor || '') + (x.license || '')).join('') + '第一二三四五六七八九十展廳種風格大視覺美術館待新增示範圖 Prompt Gallery Studio把看到的風格，組成自己的提示詞點這裡開始'; await Promise.race([Promise.all(["'PG Serif'", "'PG Serif TC'"].map(f => document.fonts.load('600 40px ' + f, words))), new Promise(r => setTimeout(r, 4000))]); } catch {}
   const first = !lay; st.focus = -1; st.glide = null; st.mode = 'walk'; root.classList.remove('focus'); build(items);
   if (first || !isFinite(st.s)) st.s = startS(); st.target = st.s; st.pose = walkPose(st.s); aim = null; stream(true);
   if (first) { st.pose = walkPose(st.s - 1.6 / lay.mid); glide(walkPose(st.s), 1.8, false, () => { st.mode = 'walk'; }); }
