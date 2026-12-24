@@ -129,7 +129,7 @@ function textPlane(w, h, draw, scale = 220) {
   const t = canvasTex(Math.round(w * scale), Math.round(h * scale), (x, cw, ch) => { x.scale(scale, scale); draw(x, w, h); });
   return new THREE.Mesh(new THREE.PlaneGeometry(w, h), basic({ map: t, transparent: true, depthWrite: false }));
 }
-const SERIF = "'PG Serif','Songti TC','PMingLiU',serif", SANS = "'PG Serif TC',-apple-system,'Noto Sans TC','Microsoft JhengHei',sans-serif";
+const SCRIPT = "'PG Script','PG Serif',Georgia,serif", SERIF = "'PG Serif','Songti TC','PMingLiU',serif", SANS = "'PG Serif TC',-apple-system,'Noto Sans TC','Microsoft JhengHei',sans-serif";
 function fit(x, txt, max, size, font) { do { x.font = `600 ${size}px ${font}`; size *= .95; } while (x.measureText(txt).width > max && size > .02); }
 function portal(s, front, back) { // 全寬門框：分隔展廳，但不擋住長廊的視線
   const g = new THREE.Group(), hw = WIDE / 2, a = 2.62, sp = 3.62, cr = 4.22, T = .55, sh = new THREE.Shape();
@@ -141,7 +141,7 @@ function portal(s, front, back) { // 全寬門框：分隔展廳，但不擋住�
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
   const m = new THREE.Mesh(geo, basic({ vertexColors: true, map: shared.plasterMap })); g.add(m); solids.push(m);
   [[front, 1], [back, -1]].forEach(([d, z]) => {
-    const t = textPlane(4.6, .8, (x, w) => { x.fillStyle = INK; x.textAlign = 'center'; fit(x, d.big, w * .96, d.size || .38, SERIF); x.fillText(d.big, w / 2, .45); x.font = `500 .15px ${SANS}`; x.globalAlpha = .78; x.fillText(d.small, w / 2, .69); });
+    const t = textPlane(4.6, .8, (x, w) => { x.fillStyle = INK; x.textAlign = 'center'; fit(x, d.big, w * .96, d.size || .38, d.size ? SCRIPT : SERIF); x.fillText(d.big, w / 2, d.size ? .395 : .45); x.font = `500 .15px ${SANS}`; x.globalAlpha = .78; x.fillText(d.small, w / 2, d.size ? .75 : .69); });
     t.position.set(0, 4.7, z * (T / 2 + .032)); if (z < 0) t.rotation.y = Math.PI; g.add(t); });
   g.position.copy(at(lay.mid, s)); g.rotation.y = s; return g; // +z 朝向走過來的人
 }
@@ -184,7 +184,7 @@ function build(items) {
   const R = lay.rooms;
   const sm = q => q.no ? `${roomNo(q.no)}　${q.n} 種風格` : 'Prompt Studio 在這裡', last = R.length - 1;
   R.forEach((r, i) => { const nx = R[(i + 1) % R.length];
-    if (i === 0 || i === last) hall.add(portal(r.s1, i === 0 ? { big: 'Prompt Gallery', small: '視覺風格美術館', size: .5 } : { big: nx.name, small: sm(nx) }, { big: r.name, small: sm(r) }));
+    if (i === 0 || i === last) hall.add(portal(r.s1, i === 0 ? { big: 'Prompt Gallery', small: '視覺風格美術館', size: .36 } : { big: nx.name, small: sm(nx) }, { big: r.name, small: sm(r) }));
     else for (const side of [1, -1]) { // 展廳交界：只留一道淺壁柱，長廊視線不中斷
       const g = mount(side, r.s1), b = new THREE.BoxGeometry(.42, H, .3), n = b.attributes.normal, k = []; for (let v = 0; v < n.count; v++) { const q = Math.abs(n.getX(v)) > .5 ? .66 : (b.attributes.position.getY(v) > 0 ? .98 : .8); k.push(q, q, q); }
       b.setAttribute('color', new THREE.Float32BufferAttribute(k, 3)); const m = new THREE.Mesh(b, basic({ color: IVORY, vertexColors: true, map: shared.plasterMap })); m.position.y = H / 2; g.add(m); solids.push(m); hall.add(g);
@@ -195,7 +195,7 @@ function build(items) {
   });
   // 大廳的 Studio 牆
   const S = mount(1, R[0].s1 * STUDIO_AT, .14), panel = new THREE.Mesh(new THREE.BoxGeometry(3, 2.1, .08), basic({ color: '#3d746a' })); panel.position.y = PY; S.add(panel);
-  const pt = textPlane(3, 2.1, (x, w) => { x.fillStyle = '#fffdf8'; x.textAlign = 'center'; x.font = `600 .42px ${SERIF}`; x.fillText('Prompt Studio', w / 2, .82); x.font = `500 .17px ${SANS}`; x.fillText('把看到的風格，組成自己的提示詞', w / 2, 1.22); x.font = `600 .17px ${SANS}`; x.fillText('點這裡開始 →', w / 2, 1.66); });
+  const pt = textPlane(3, 2.1, (x, w) => { x.fillStyle = '#fffdf8'; x.textAlign = 'center'; x.font = `400 .42px ${SCRIPT}`; x.fillText('Prompt Studio', w / 2, .82); x.font = `500 .17px ${SANS}`; x.fillText('把看到的風格，組成自己的提示詞', w / 2, 1.22); x.font = `600 .17px ${SANS}`; x.fillText('點這裡開始 →', w / 2, 1.66); });
   pt.position.set(0, PY, .05); S.add(pt); panel.userData.studio = true; solids.push(panel); hall.add(S);
   // 畫作
   for (const w of lay.works) { w.group = new THREE.Group(); hall.add(w.group); hang(w, 4 / 3); }
@@ -220,7 +220,7 @@ function hang(w, ar, tex) { // 畫框＋襯紙＋畫＋牆上文字
   if (!tex && !w.item.image) { const t = textPlane(1.6, .5, (x, a) => { x.fillStyle = INK; x.textAlign = 'center'; x.font = `600 .2px ${SERIF}`; x.fillText('待新增示範圖', a / 2, .3); }); t.position.set(0, PY, D); g.add(t); }
   const x0 = w.item, c = new THREE.Color(lay.rooms[w.room].color), light = c.r * .3 + c.g * .6 + c.b * .1 < .26, wd = 1.9, lg = mount(w.side, w.s, w.side > 0 ? sag * .6 + .02 : .02);
   const lb = textPlane(wd, .46, (x, a) => {
-    x.fillStyle = light ? '#fff9ec' : '#1d2a27'; fit(x, x0.name, a, .125, SERIF); x.fillText(x0.name, 0, .13); x.font = `italic .088px 'PG Serif TC',Georgia,serif`; x.fillText(x0.english, 0, .255);
+    x.fillStyle = light ? '#fff9ec' : '#1d2a27'; fit(x, x0.name, a, .125, SERIF); x.fillText(x0.name, 0, .13); x.font = `400 .105px ${SCRIPT}`; x.fillText(x0.english, 0, .255);
     x.globalAlpha = .85; const clip = (t, y) => { x.font = `.058px ${SANS}`; let q = t; while (x.measureText(q).width > a) q = q.slice(0, -1); x.fillText(q === t ? t : q.slice(0, -1) + '…', 0, y); };
     clip('NO.' + x0.id.slice(6) + '　' + (PG.external(x0) ? x0.sourceAuthor + '　' + x0.license : x0.source), .37);
   }, 340); lb.position.set(-fw / 2 + wd / 2, PY - fh / 2 - .33, 0); lg.add(lb);
@@ -384,7 +384,7 @@ function resize() {
 async function sync() { // 素材或草稿有變更時重新布展
   const items = PG.items(), k = JSON.stringify(items.map(x => [x, PG.src(x).length]));
   if (k === sig) { if (st.focus >= 0) placard(lay.works[st.focus]); return; }
-  sig = k; try { const words = items.map(x => x.name + x.category + x.english + (x.source || '') + (x.sourceAuthor || '') + (x.license || '')).join('') + '第一二三四五六七八九十展廳種風格大視覺美術館待新增示範圖 Prompt Gallery Studio把看到的風格，組成自己的提示詞點這裡開始'; await Promise.race([Promise.all(["'PG Serif'", "'PG Serif TC'"].map(f => document.fonts.load('600 40px ' + f, words))), new Promise(r => setTimeout(r, 4000))]); } catch {}
+  sig = k; try { const words = items.map(x => x.name + x.category + x.english + (x.source || '') + (x.sourceAuthor || '') + (x.license || '')).join('') + '第一二三四五六七八九十展廳種風格大視覺美術館待新增示範圖 Prompt Gallery Studio把看到的風格，組成自己的提示詞點這裡開始'; await Promise.race([Promise.all(["'PG Serif'", "'PG Serif TC'", "'PG Script'"].map(f => document.fonts.load('600 40px ' + f, words))), new Promise(r => setTimeout(r, 4000))]); } catch {}
   const first = !lay; st.focus = -1; st.glide = null; st.mode = 'walk'; root.classList.remove('focus'); build(items);
   if (first || !isFinite(st.s)) st.s = startS(); st.target = st.s; st.pose = walkPose(st.s); aim = null; stream(true);
   if (first) { st.pose = walkPose(st.s - 1.6 / lay.mid); glide(walkPose(st.s), 1.8, false, () => { st.mode = 'walk'; }); }

@@ -6,7 +6,7 @@
 - 操作：滾動、拖曳或 ↑↓ 走動；點畫靠近看；近看時 ←→、左右滑動或直接點隔壁的畫，會沿同一面牆平移；點地板或按 Esc 回到走廊；右下角平面圖可直接前往展廳。
 - 調整外觀：`museum.js` 開頭「可調整的設定」有牆色、牆高、畫作大小與間距。牆面燈光、陰影與地板倒影由瀏覽器即時計算，不需要額外圖檔。
 - `images/wall/` 是掛在牆上與圖鑑卡片用的輕量版（最長邊 1280px），對照表在 `data/wall.json`；詳細頁仍顯示原圖。素材管理匯出的更新包會自動附上。若你手動換掉某張原圖，請刪除 `data/wall.json` 裡對應的那一行，網站就會改用新的原圖。
-- 改過 app.js、museum.js 或 CSS 後，請把 `index.html` 裡對應的 `?v=20261224a` 換成新數字，訪客才不會拿到瀏覽器暫存的舊檔。
+- 改過 app.js、museum.js 或 CSS 後，請把 `index.html` 裡對應的 `?v=20261224b` 換成新數字，訪客才不會拿到瀏覽器暫存的舊檔。
 - 瀏覽器不支援 WebGL 時，會自動改開圖鑑。
 
 個人 AI 圖像風格與提示詞圖鑑。純 HTML、CSS、JavaScript、JSON；不需要後端、API Key、外部圖床、npm 或套件安裝。
@@ -24,7 +24,7 @@
 ## 目錄
 - index.html、style.css、app.js：網站程式
 - museum.js、museum.css：3D 美術館
-- assets/：three.js 與中文字型（皆為本機檔案）
+- assets/：three.js 與中英文字型（皆為本機檔案）
 - THIRD-PARTY.md：引用的開源專案與授權
 - data/styles.json：85 種風格資料
 - images/：85 張本機高清原圖；images/wall/ 為輕量版

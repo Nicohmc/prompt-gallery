@@ -2,6 +2,7 @@
 - 環形展廳的走動與鏡頭設計改自 [Motionsites-AI/ghost-gallery](https://github.com/Motionsites-AI/ghost-gallery)，MIT License，全文如下。未使用其圖片。
 - three.js r160，MIT License（assets/three-LICENSE.txt）
 - Noto Serif TC，SIL Open Font License（assets/NotoSerifTC-LICENSE.txt），已依用字切分
+- Great Vibes，SIL Open Font License（assets/GreatVibes-LICENSE.txt）
 
 MIT License
 

@@ -1,5 +1,6 @@
 /* 美術館頁 */
 h1,h2{font-family:'PG Serif',Georgia,"Songti TC","PMingLiU",serif}
+.page-heading h1,.result h2{font-family:'PG Script','PG Serif',Georgia,"Songti TC","PMingLiU",serif;letter-spacing:0}
 body.in-museum{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
 body.in-museum .topbar{flex:none;height:68px;position:relative;z-index:3}
 body.in-museum main,body.in-museum footer,body.in-museum #compareBar{display:none}
@@ -39,7 +40,7 @@ body.in-museum main,body.in-museum footer,body.in-museum #compareBar{display:non
 .m-jump select{font-size:14px;min-height:42px;padding:8px 12px;background:rgba(255,253,248,.92);border-color:#a9b5a8;color:#23322f;max-width:min(300px,62vw)}
 @media(max-width:740px),(orientation:portrait) and (max-width:1000px){
 body.in-museum .topbar{height:auto;padding-top:10px;padding-bottom:8px;gap:6px}
-body.in-museum .brandmark{width:32px;height:32px;font-size:22px}body.in-museum .brand{font-size:20px}body.in-museum .brand small{display:none}
+body.in-museum .brandmark{width:32px;height:32px;font-size:22px}body.in-museum .brand{font-size:23px}body.in-museum .brand small{display:none}
 .m-caption{left:20px;right:20px;bottom:24px;max-width:none}.m-caption h1{font-size:clamp(27px,8vw,44px);max-width:calc(100% - 144px)}
 .m-kicker{font-size:13px}.m-side{right:16px;bottom:92px}.m-hint{display:none}.m-plan{width:136px;height:136px}
 .m-caption.short{bottom:24px}
